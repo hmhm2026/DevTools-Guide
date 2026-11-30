@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A practical Chrome DevTools reference for software testers and QA engineers.">
+<title>Chrome DevTools | QA Field Guide</title>
+<style>
+:root{--bg:#f4f7fb;--surface:#fff;--surface2:#edf3fa;--text:#172235;--muted:#64748b;--primary:#2563eb;--line:#dce5f0;--code:#101827;--green:#059669;--shadow:0 12px 32px rgba(28,48,80,.08);--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.7}
+a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+button,input{font:inherit}.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:800;display:flex;align-items:center;gap:10px}.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#38bdf8);display:grid;place-items:center;color:white;font-weight:900}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 13px;border-radius:10px;cursor:pointer;font-size:.9rem}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:white}.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #1d4ed822}
+.hero{background:radial-gradient(circle at 15% 20%,#60a5fa55,transparent 30%),linear-gradient(135deg,#101d38,#173b70 65%,#1d65a5);color:white;padding:64px 22px 58px}
+.hero-inner{max-width:1180px;margin:auto;display:grid;grid-template-columns:1.4fr .8fr;gap:30px;align-items:center}
+.eyebrow{display:inline-block;background:#ffffff20;border:1px solid #ffffff35;padding:5px 12px;border-radius:30px;font-size:.82rem}
+h1{font-size:clamp(2rem,4vw,3.35rem);line-height:1.2;margin:17px 0}.hero p{color:#dbeafe;max-width:700px;margin:0;font-size:1.05rem}
+.hero-card{background:#ffffff12;border:1px solid #ffffff30;border-radius:22px;padding:22px;box-shadow:0 15px 40px #07152d44}.hero-card strong{font-size:2rem;display:block}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.hero-tags span{font-size:.82rem;border:1px solid #ffffff45;border-radius:30px;padding:5px 10px;color:#eaf3ff}
+.layout{max-width:1180px;margin:32px auto;padding:0 22px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:start}
+.sidebar{position:sticky;top:82px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);max-height:calc(100vh - 100px);overflow:auto}
+.sidebar h3{font-size:.95rem;margin:0 0 10px}.sidebar a{display:block;padding:7px 10px;border-radius:9px;color:var(--muted);font-size:.88rem}
+.sidebar a:hover,.sidebar a.active{background:#eaf2ff;color:var(--primary);text-decoration:none}
+.content{min-width:0}.section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;margin-bottom:22px;box-shadow:var(--shadow)}
+.section-head{display:flex;gap:13px;align-items:flex-start;margin-bottom:18px}.number{flex:0 0 39px;height:39px;border-radius:12px;background:#e8f1ff;color:var(--primary);display:grid;place-items:center;font-weight:800}
+h2{font-size:1.42rem;margin:0 0 3px}h3{font-size:1.05rem;margin:22px 0 10px}.sub{color:var(--muted);font-size:.91rem;margin:0}p{margin:9px 0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;margin:14px 0}table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--surface2);font-size:.88rem}td{font-size:.9rem}tr:last-child td{border-bottom:0}
+kbd,code{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed}kbd{display:inline-block;background:#eef2f7;border:1px solid #d6deea;border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:#1e293b;font-size:.85rem;white-space:nowrap}
+.codebox{position:relative;background:var(--code);color:#e5edf8;border-radius:13px;padding:18px;margin:13px 0;overflow:auto;direction:ltr;text-align:left}.codebox pre{margin:0;font:.88rem/1.8 Consolas,monospace;white-space:pre}
+.copy{position:absolute;top:9px;right:9px;background:#263449;color:#e5edf8;border:1px solid #42516a;border-radius:7px;padding:5px 9px;cursor:pointer;font-size:.78rem}
+.note{padding:13px 15px;border-radius:12px;background:#eff6ff;border-left:4px solid var(--primary);color:#24436f;margin:14px 0;font-size:.91rem}
+.warn{background:#fff7ed;border-color:#f59e0b;color:#854d0e}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.info-card{background:var(--surface2);border:1px solid var(--line);padding:15px;border-radius:13px}.info-card b{display:block;margin-bottom:5px}.info-card p{font-size:.88rem;color:var(--muted);margin:0}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.pill{padding:5px 10px;background:#eaf2ff;color:#1d4ed8;border-radius:30px;font-size:.8rem}
+.checklist{display:grid;gap:9px;margin-top:15px}.checkitem{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);padding:11px 13px;border-radius:10px;font-size:.91rem;cursor:pointer}
+.checkitem input{margin-top:6px;accent-color:var(--green);width:17px;height:17px}.checkitem.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:9px;background:#e5eaf1;border-radius:20px;overflow:hidden;margin:10px 0 15px}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#10b981,#34d399);transition:width .25s}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+footer{text-align:center;color:var(--muted);padding:30px 20px 45px;font-size:.88rem}.search{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:10px;margin:8px 0 12px;background:var(--bg);color:var(--text)}
+.backtop{position:fixed;bottom:20px;right:20px;width:43px;height:43px;border:0;border-radius:50%;background:var(--primary);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow);display:none}
+@media(max-width:850px){.hero-inner{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding:20px}}
+@media(max-width:560px){.topbar-inner{padding:10px 14px}.hero{padding:45px 18px}.layout{padding:0 13px;margin:18px auto}.cards{grid-template-columns:1fr}.section{padding:17px}.sidebar nav{grid-template-columns:1fr 1fr}.top-actions .btn{padding:7px 9px;font-size:.8rem}}
+@media print{.topbar,.sidebar,.top-actions,.copy,.backtop{display:none!important}.layout{display:block;max-width:none;margin:0;padding:0}.hero{padding:25px;background:#173b70!important;print-color-adjust:exact}.section{box-shadow:none;break-inside:avoid;margin-bottom:12px}.content{width:100%}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+ <div class="brand"><span class="brand-mark">QA</span><span>DevTools Field Guide</span></div>
+ <div class="top-actions"><button class="btn" id="themeBtn" type="button">Dark mode</button><button class="btn primary" onclick="window.print()" type="button">Print / Save PDF</button></div>
+</div></header>
+<section class="hero"><div class="hero-inner">
+ <div><span class="eyebrow">MANUAL QA • WEB TESTING • API TESTING</span>
+  <h1>Chrome DevTools<br>Field Guide for QA Testers</h1>
+  <p>A practical reference to Chrome DevTools shortcuts and tools for inspecting requests, payloads, and responses; testing responsive layouts; simulating network conditions; and investigating web application issues.</p>
+  <div class="hero-tags"><span>Network</span><span>Responsive Design</span><span>Console</span><span>Application</span><span>Performance</span></div>
+ </div>
+ <div class="hero-card"><span>A practical reference for</span><strong>Junior QA</strong><span>Use the sidebar to navigate or search for a topic. Practice each section in your browser.</span></div>
+</div></section>
+<div class="layout">
+<aside class="sidebar"><h3>Contents</h3><input class="search" id="navSearch" placeholder="Search sections..." aria-label="Search sections"><nav id="sideNav">
+<a href="#shortcuts">1. Opening DevTools</a><a href="#network">2. Network Panel</a><a href="#throttling">3. Network Throttling</a><a href="#responsive">4. Responsive Testing</a><a href="#elements">5. Elements Panel</a><a href="#console">6. Console</a><a href="#application">7. Application Panel</a><a href="#advanced">8. Advanced Tools</a><a href="#qa-checklist">9. QA Practice Checklist</a><a href="#references">10. Official References</a>
+</nav></aside>
+<main class="content">
+<section class="section" id="shortcuts"><div class="section-head"><span class="number">01</span><div><h2>Opening DevTools & Navigation</h2><p class="sub">Essential shortcuts for Windows and Linux. Some shortcuts may vary by OS or Chrome version.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Shortcut</th><th>Action</th></tr></thead><tbody>
+<tr><td><kbd>F12</kbd></td><td>Open or close DevTools.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd></td><td>Open DevTools.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd></td><td>Open the Console panel directly.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Activate the element picker to inspect an element on the page.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td><td>Toggle the Device Toolbar for responsive testing.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Open the Command Menu to search for DevTools commands.</td></tr><tr><td><kbd>F1</kbd></td><td>Open DevTools Settings.</td></tr><tr><td><kbd>Esc</kbd></td><td>Show or hide the bottom Drawer.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>]</kbd> / <kbd>Ctrl</kbd> + <kbd>[</kbd></td><td>Move between panels in supported configurations.</td></tr>
+</tbody></table></div><div class="note">Tip: Open the Command Menu with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> and type a command name instead of searching through menus.</div>
+</section>
+
+<section class="section" id="network"><div class="section-head"><span class="number">02</span><div><h2>Network Panel – Inspect Requests & Responses</h2><p class="sub">One of the most useful panels for Web Testing and API Testing.</p></div></div>
+<p>Open Network and reload the page. The panel records network activity. Use the resource filters to narrow down the requests you need to inspect.</p>
+<div class="table-wrap"><table><thead><tr><th>Tool / Filter</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><b>Fetch/XHR</b></td><td>Show API calls made through Fetch or XMLHttpRequest.</td></tr><tr><td><b>Doc</b></td><td>Show HTML document requests.</td></tr><tr><td><b>JS / CSS</b></td><td>Show JavaScript and CSS resources.</td></tr><tr><td><b>Img</b></td><td>Show image requests.</td></tr><tr><td><b>WS</b></td><td>Show WebSocket connections.</td></tr><tr><td><b>Preserve log</b></td><td>Keep recorded requests when navigating or reloading the page.</td></tr><tr><td><b>Disable cache</b></td><td>Disable the browser cache while DevTools is open.</td></tr>
+</tbody></table></div>
+<h3>Inspect these tabs in each request</h3><div class="cards">
+<div class="info-card"><b>Headers</b><p>Request URL, Request Method, Status Code, Request Headers, and Response Headers.</p></div>
+<div class="info-card"><b>Payload</b><p>Request Payload, Form Data, and Query String Parameters sent to the server.</p></div>
+<div class="info-card"><b>Preview</b><p>A formatted view of the response content, such as JSON.</p></div>
+<div class="info-card"><b>Response</b><p>The response body returned by the server.</p></div>
+<div class="info-card"><b>Timing</b><p>A breakdown of the time spent in different request phases.</p></div>
+<div class="info-card"><b>Initiator</b><p>Shows what triggered the request, such as a script or another resource.</p></div>
+</div>
+<h3>Useful right-click actions on a request</h3><ul>
+<li><b>Copy as cURL:</b> Copy the request as a cURL command for reuse in other tools.</li><li><b>Copy as fetch:</b> Copy the request as JavaScript Fetch code.</li><li><b>Copy URL:</b> Copy the request URL.</li><li><b>Replay XHR:</b> Resend an XHR request when this option is available.</li><li><b>Block request URL:</b> Block a specific request to test how the application behaves when that resource fails to load.</li>
+</ul><div class="note warn">Not every Network entry is an API request. It may be an image, script, stylesheet, or document. Use Fetch/XHR to focus on API calls.</div>
+</section>
+
+<section class="section" id="throttling"><div class="section-head"><span class="number">03</span><div><h2>Network Throttling – Simulate Network Conditions</h2><p class="sub">Test how the application behaves under different connection speeds.</p></div></div>
+<p>Use the Throttling dropdown in the Network panel to select a preset. Available preset names may vary by Chrome version.</p>
+<div class="table-wrap"><table><thead><tr><th>Preset</th><th>Testing Scenario</th></tr></thead><tbody>
+<tr><td>No throttling</td><td>Normal connection without simulated throttling.</td></tr><tr><td>Fast 4G</td><td>Relatively fast mobile connection.</td></tr><tr><td>Slow 4G</td><td>Slower mobile connection.</td></tr><tr><td>Fast 3G</td><td>Relatively slow connection.</td></tr><tr><td>Slow 3G</td><td>Very slow connection.</td></tr><tr><td>Offline</td><td>Simulate a complete loss of network connectivity.</td></tr>
+</tbody></table></div>
+<h3>Create a custom profile</h3><p>You can configure Download speed, Upload speed, and Latency manually through the throttling or Network conditions settings. Create profiles such as Fast Connection, Normal Connection, Weak Connection, and Very Weak Connection.</p>
+<div class="note">You do not need a preset named 5G. A custom profile can approximate a fast connection, but it does not reproduce a real 5G network or all mobile-network characteristics.</div>
+<h3>Suggested QA scenarios</h3><ul><li>Load the application on Slow 3G and verify that a loading indicator appears.</li><li>Disconnect the network during Login and verify that a clear error message is displayed.</li><li>Disconnect during form submission and verify that the action is not unintentionally duplicated.</li><li>Restore the connection after using Offline mode and verify recovery behavior.</li><li>Observe the application while an API response is delayed.</li></ul>
+</section>
+
+<section class="section" id="responsive"><div class="section-head"><span class="number">04</span><div><h2>Responsive Design – Test Different Viewport Sizes</h2><p class="sub">Toggle the Device Toolbar with Ctrl + Shift + M.</p></div></div>
+<p>Select a device preset or choose Responsive and enter custom width and height values. You can also drag the viewport edges to test intermediate widths.</p>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Suggested Viewport (W × H)</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Small Mobile</td><td>320 × 568</td><td>Small phone screens.</td></tr><tr><td>Mobile</td><td>375 × 667</td><td>Common mobile viewport.</td></tr><tr><td>Modern Mobile</td><td>390 × 844</td><td>Modern phone viewport.</td></tr><tr><td>Large Mobile</td><td>430 × 932</td><td>Large phone viewport.</td></tr><tr><td>Tablet Portrait</td><td>768 × 1024</td><td>Portrait tablet layout.</td></tr><tr><td>Tablet Landscape</td><td>1024 × 768</td><td>Landscape tablet layout.</td></tr><tr><td>Laptop</td><td>1366 × 768</td><td>Common laptop viewport.</td></tr><tr><td>Full HD</td><td>1920 × 1080</td><td>Large desktop viewport.</td></tr>
+</tbody></table></div>
+<h3>What should you test?</h3><div class="pills"><span class="pill">Horizontal Scrolling</span><span class="pill">Text Overflow</span><span class="pill">Overlapping Elements</span><span class="pill">Hidden Elements</span><span class="pill">Navigation</span><span class="pill">Image Scaling</span><span class="pill">Form Layout</span></div>
+<div class="note warn">Device Mode is an approximation, not a perfect replacement for testing on real devices. Use physical devices when exact hardware or browser behavior matters.</div>
+</section>
+
+<section class="section" id="elements"><div class="section-head"><span class="number">05</span><div><h2>Elements – Inspect HTML & CSS</h2><p class="sub">Inspect the DOM and the visual properties of page elements.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Tool / Shortcut</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Pick an element from the page and inspect it.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Search within the DOM.</td></tr><tr><td><b>:hov</b></td><td>Force element states such as Hover, Focus, and Active.</td></tr><tr><td><b>Box Model</b></td><td>Inspect Content, Padding, Border, and Margin.</td></tr><tr><td><b>Styles</b></td><td>View and temporarily modify CSS declarations.</td></tr>
+</tbody></table></div>
+<p>You can temporarily edit text or CSS, or hide an element to investigate its effect on the UI. These changes only affect your browser session; they do not modify the website's source code on the server.</p>
+</section>
+
+<section class="section" id="console"><div class="section-head"><span class="number">06</span><div><h2>Console – Investigate JavaScript Errors</h2><p class="sub">Monitor errors and warnings, and run simple diagnostic commands.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Shortcut</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd></td><td>Open the Console panel.</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>L</kbd></td><td>Clear the Console in supported contexts.</td></tr><tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Navigate through previous commands.</td></tr><tr><td><kbd>Tab</kbd></td><td>Use autocomplete suggestions.</td></tr>
+</tbody></table></div>
+<h3>Useful commands for QA testers</h3><div class="codebox"><button class="copy" type="button">Copy code</button><pre>// Current page URL
+location.href
+
+// Viewport dimensions
+window.innerWidth
+window.innerHeight
+
+// Device pixel ratio
+window.devicePixelRatio
+
+// Inspect browser storage
+localStorage
+sessionStorage
+
+// Read cookies visible to JavaScript
+document.cookie
+
+// Current page title
+document.title</pre></div>
+<div class="note warn"><code>document.cookie</code> does not expose cookies protected with the HttpOnly attribute. Inspect those under Application → Cookies.</div>
+</section>
+
+<section class="section" id="application"><div class="section-head"><span class="number">07</span><div><h2>Application – Inspect Storage & Sessions</h2><p class="sub">Especially useful when testing authentication and session management.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Section</th><th>What to inspect</th></tr></thead><tbody>
+<tr><td>Local Storage</td><td>Locally stored data that can persist across browser sessions.</td></tr><tr><td>Session Storage</td><td>Data associated with a particular browser tab session.</td></tr><tr><td>Cookies</td><td>Name, value, domain, expiry, Secure, HttpOnly, and SameSite attributes.</td></tr><tr><td>IndexedDB</td><td>Client-side databases stored by the browser.</td></tr><tr><td>Cache Storage</td><td>Resources stored through the Cache API.</td></tr><tr><td>Service Workers</td><td>Registered service workers and their behavior.</td></tr>
+</tbody></table></div>
+<h3>Example test scenarios</h3><ul><li>After Logout, verify that the session is invalidated and revoked or expired tokens cannot be used.</li><li>After logging in with another account, verify that data from the previous account is not displayed.</li><li>Review cookie attributes against the application's security requirements.</li><li>Verify refresh-token behavior if the application uses refresh tokens.</li></ul>
+<div class="note warn">Do not modify or delete production data or real user sessions without authorization. Never expose tokens, cookies, or session data in public bug reports.</div>
+</section>
+
+<section class="section" id="advanced"><div class="section-head"><span class="number">08</span><div><h2>Advanced DevTools Panels</h2><p class="sub">Use these tools when investigating performance, execution, or security issues.</p></div></div>
+<div class="cards">
+<div class="info-card"><b>Sources</b><p>Inspect JavaScript files, set breakpoints, and trace execution while investigating a defect.</p></div>
+<div class="info-card"><b>Performance</b><p>Record and analyze loading, scripting, and rendering activity to identify performance bottlenecks.</p></div>
+<div class="info-card"><b>Security</b><p>Review connection security information, HTTPS, and certificate details.</p></div>
+<div class="info-card"><b>Lighthouse</b><p>Audit Performance, Accessibility, Best Practices, and SEO.</p></div>
+</div></section>
+
+<section class="section" id="qa-checklist"><div class="section-head"><span class="number">09</span><div><h2>DevTools QA Practice Checklist</h2><p class="sub">Check each task after completing it. Progress is maintained while this page remains open.</p></div></div>
+<div class="progress-label"><span>Tasks completed</span><strong id="progressText">0 / 14</strong></div><div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div class="checklist" id="checklist">
+<label class="checkitem"><input type="checkbox"><span>Open DevTools using F12.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Open Network and enable Preserve log.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Enable Disable cache while testing.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Perform Login and monitor the API requests.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Inspect the Request Method and Status Code.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Inspect Request Headers and Payload.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Inspect the Response and Preview.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Try Copy as cURL on a suitable request.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Test the application on Fast 3G and Slow 3G.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Test the application's behavior in Offline mode.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Test responsive layouts at 320px, 375px, 768px, and 1366px.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Inspect Local Storage, Session Storage, and Cookies.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Check the Console for JavaScript errors.</span></label>
+<label class="checkitem"><input type="checkbox"><span>Verify loading indicators under slow network conditions.</span></label>
+</div><button class="btn" id="resetChecklist" type="button" style="margin-top:15px">Reset checklist</button>
+</section>
+
+<section class="section" id="references"><div class="section-head"><span class="number">10</span><div><h2>Official References</h2><p class="sub">Consult the official documentation for shortcuts and options in your current Chrome version.</p></div></div>
+<ul>
+<li><a href="https://developer.chrome.com/docs/devtools/shortcuts/" target="_blank" rel="noopener">Chrome DevTools – Keyboard Shortcuts</a></li>
+<li><a href="https://developer.chrome.com/docs/devtools/network/" target="_blank" rel="noopener">Chrome DevTools – Network Panel</a></li>
+<li><a href="https://developer.chrome.com/docs/devtools/device-mode/" target="_blank" rel="noopener">Chrome DevTools – Device Mode</a></li>
+<li><a href="https://developer.chrome.com/docs/devtools/network/reference/" target="_blank" rel="noopener">Chrome DevTools – Network Reference</a></li>
+</ul><div class="note">Some menu names, options, and shortcuts may vary depending on your Chrome version, operating system, and DevTools settings.</div>
+</section>
+</main></div>
+<footer>Chrome DevTools Field Guide · A practical reference for Software QA Testers</footer>
+<button class="backtop" id="backTop" aria-label="Back to top">↑</button>
+<script>
+const navSearch=document.getElementById('navSearch');
+navSearch.addEventListener('input',()=>{const q=navSearch.value.trim().toLowerCase();document.querySelectorAll('#sideNav a').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none';});});
+const boxes=[...document.querySelectorAll('#checklist input')],progressBar=document.getElementById('progressBar'),progressText=document.getElementById('progressText');
+function updateProgress(){const count=boxes.filter(x=>x.checked).length;progressText.textContent=`${count} / ${boxes.length}`;progressBar.style.width=`${count/boxes.length*100}%`;boxes.forEach(x=>x.closest('.checkitem').classList.toggle('done',x.checked));}
+boxes.forEach(x=>x.addEventListener('change',updateProgress));
+document.getElementById('resetChecklist').addEventListener('click',()=>{boxes.forEach(x=>x.checked=false);updateProgress();});
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(btn.nextElementSibling.innerText);btn.textContent='Copied ✓';}catch(e){btn.textContent='Copy manually';}setTimeout(()=>btn.textContent='Copy code',1600);}));
+const backTop=document.getElementById('backTop');window.addEventListener('scroll',()=>{backTop.style.display=window.scrollY>450?'block':'none';});backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+const themeBtn=document.getElementById('themeBtn');let dark=false;
+themeBtn.addEventListener('click',()=>{dark=!dark;const root=document.documentElement;if(dark){root.style.setProperty('--bg','#0b1220');root.style.setProperty('--surface','#121d2e');root.style.setProperty('--surface2','#1b2a40');root.style.setProperty('--text','#e5edf8');root.style.setProperty('--muted','#9aabc1');root.style.setProperty('--line','#293a52');root.style.setProperty('--code','#070d17');root.style.setProperty('--shadow','0 12px 32px rgba(0,0,0,.2)');themeBtn.textContent='Light mode';}else{['--bg','--surface','--surface2','--text','--muted','--line','--code','--shadow'].forEach(p=>root.style.removeProperty(p));themeBtn.textContent='Dark mode';}});
+const sections=[...document.querySelectorAll('main section[id]')],links=[...document.querySelectorAll('#sideNav a')];
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+entry.target.id));}});},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(section=>observer.observe(section));
+</script>
+</body></html>
